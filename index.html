@@ -3,24 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Audio Measure by Lunar — Real-Time RTA, Feedback Detector &amp; Transfer Function</title>
-<meta name="description" content="Professional real-time audio analyzer, acoustic feedback detector, and dual-channel transfer function measurement suite for macOS and Windows.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230a0d0f'/%3E%3Cpath d='M6 19h5l2-6 3 12 3-15 3 13 2-4h6' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 28h22M7 26v2M18 25.5v2.5M29 26v2' fill='none' stroke='%232dd4bf' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Audio Measure by Lunar — Real-Time RTA, Feedback Detector, Transfer Function &amp; SPL</title>
+<meta name="description" content="Real-time 1/24-octave RTA, acoustic feedback detector, dual-channel transfer function analyzer, and calibrated SPL meter for macOS and Windows.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<script>
+  try {
+    const savedTheme = localStorage.getItem('ffl_site_theme');
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  } catch (e) {}
+</script>
 <style>
   :root {
+    --bg: #f1f3f5;
+    --card: #ffffff;
+    --card2: #f6f8fa;
+    --line: #e2e6ea;
+    --grid: #e8ecef;
+    --fg: #14181d;
+    --mut: #64707d;
+    --acc: #0d9488;
+    --acc-soft: rgba(13, 148, 136, 0.10);
+    --ink: #ffffff;
+    --red: #e5484d;
+    --ctl: #eef1f4;
+    --ic-sun: none;
+    --ic-moon: block;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1114;
+      --card: #161a1f;
+      --card2: #1b2027;
+      --line: #262c34;
+      --grid: #222830;
+      --fg: #e8edf2;
+      --mut: #8a94a0;
+      --acc: #2dd4bf;
+      --acc-soft: rgba(45, 212, 191, 0.12);
+      --ink: #04201c;
+      --red: #ff5d5d;
+      --ctl: #1f252c;
+      --ic-sun: block;
+      --ic-moon: none;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0e1114;
+    --card: #161a1f;
+    --card2: #1b2027;
+    --line: #262c34;
+    --grid: #222830;
+    --fg: #e8edf2;
+    --mut: #8a94a0;
+    --acc: #2dd4bf;
+    --acc-soft: rgba(45, 212, 191, 0.12);
+    --ink: #04201c;
+    --red: #ff5d5d;
+    --ctl: #1f252c;
+    --ic-sun: block;
+    --ic-moon: none;
     color-scheme: dark;
-    --bg: #000000;
-    --surface: #070b0c;
-    --ctl: #0f1618;
-    --line: #1b2527;
-    --fg: #e9f5f4;
-    --mut: #7e908e;
-    --acc: #19d3c5;
-    --acc-dim: rgba(25, 211, 197, 0.12);
-    --red: #ff3b30;
-    --amber: #ffd60a;
   }
 
   * {
@@ -33,100 +82,171 @@
     scroll-behavior: smooth;
     background: var(--bg);
     color: var(--fg);
-    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
-    line-height: 1.5;
+    font: 15px/1.55 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
     min-height: 100vh;
-    overflow-x: hidden;
-    background:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(25, 211, 197, 0.12), transparent 65%),
-      var(--bg);
+    background: var(--bg);
+    color: var(--fg);
+    transition: background-color 0.18s ease, color 0.18s ease;
   }
 
   .wrap {
     max-width: 1120px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 20px;
   }
 
-  /* Navigation */
+
+  .logo-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--fg);
+  }
+  .logo-icon {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 8px;
+    background: #0a0d0f;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+  }
+  .logo-wordmark {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .logo-wordmark svg {
+    height: 22px;
+    width: auto;
+    display: block;
+  }
+  .logo-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--mut);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Header matching v1.1 App */
   header {
-    border-bottom: 1px solid var(--line);
     position: sticky;
     top: 0;
-    z-index: 50;
-    background: rgba(0, 0, 0, 0.85);
+    z-index: 40;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
   }
 
   .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 68px;
+    height: 62px;
     gap: 16px;
   }
 
   .brand {
     display: flex;
-    flex-direction: column;
-    line-height: 1.1;
+    align-items: baseline;
+    gap: 8px;
     text-decoration: none;
     color: var(--fg);
-  }
-
-  .brand small {
-    font-size: 11px;
-    color: var(--mut);
-    letter-spacing: 0.04em;
   }
 
   .brand b {
-    font: 800 22px 'Barlow Condensed', sans-serif;
-    letter-spacing: 0.02em;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
 
   .brand .by {
-    color: var(--acc);
-    font-weight: 600;
-    font-size: 0.75em;
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 500;
   }
 
-  .nav-links {
+  .nav-center {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .nav-center a {
+    text-decoration: none;
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 9px;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .nav-center a:hover {
+    color: var(--fg);
+    background: var(--ctl);
+  }
+
+  .nav-right {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 8px;
   }
 
-  .nav-links a {
+  .ib {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--ctl);
     color: var(--mut);
-    text-decoration: none;
-    font-size: 15px;
-    font-weight: 500;
-    transition: color 0.15s;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
   }
 
-  .nav-links a:hover {
+  .ib:hover {
+    border-color: var(--acc);
     color: var(--fg);
   }
+
+  .ib svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ib .sun { display: var(--ic-sun); }
+  .ib .moon { display: var(--ic-moon); }
 
   /* Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 13px 22px;
-    border-radius: 8px;
-    font: 600 16px 'Barlow', system-ui, sans-serif;
+    gap: 8px;
+    padding: 10px 18px;
+    min-height: 40px;
+    border-radius: 10px;
+    font: 600 14px 'Inter', system-ui, -apple-system, sans-serif;
     text-decoration: none;
     cursor: pointer;
     border: 1px solid var(--line);
     background: var(--ctl);
     color: var(--fg);
-    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    transition: border-color 0.15s, transform 0.12s, background 0.15s;
   }
 
   .btn:hover {
@@ -134,59 +254,63 @@
     transform: translateY(-1px);
   }
 
-  .btn-primary {
+  .btn-pri {
     background: var(--acc);
-    color: #081211;
+    color: var(--ink);
     border-color: transparent;
-    font-weight: 700;
   }
 
-  .btn-primary:hover {
-    background: #22e3d4;
+  .btn-pri:hover {
+    opacity: 0.92;
     border-color: transparent;
   }
 
   .btn svg {
-    width: 19px;
-    height: 19px;
+    width: 17px;
+    height: 17px;
     flex: none;
   }
 
   /* Hero */
   .hero {
-    padding: 72px 0 48px;
+    padding: 56px 0 40px;
     text-align: center;
   }
 
-  .badge {
+  .status-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 5px 14px;
     border-radius: 99px;
+    background: var(--card);
     border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--acc);
+    color: var(--mut);
     font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 500;
     margin-bottom: 20px;
   }
 
-  .badge i {
-    width: 7px;
-    height: 7px;
+  .status-pill i {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--acc);
-    box-shadow: 0 0 8px var(--acc);
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  }
+
+  .status-pill strong {
+    color: var(--fg);
+    font-weight: 600;
   }
 
   h1 {
-    font: 800 clamp(42px, 6.5vw, 76px)/0.98 'Barlow Condensed', sans-serif;
-    letter-spacing: 0.01em;
-    max-width: 820px;
-    margin: 0 auto 18px;
+    font-size: clamp(34px, 5.2vw, 56px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    max-width: 780px;
+    margin: 0 auto 16px;
   }
 
   h1 span {
@@ -195,17 +319,22 @@
 
   .lead {
     color: var(--mut);
-    font-size: clamp(17px, 2.2vw, 20px);
-    max-width: 640px;
-    margin: 0 auto 34px;
+    font-size: clamp(16px, 2vw, 18px);
+    max-width: 620px;
+    margin: 0 auto 28px;
   }
 
   .cta-group {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .cta-group .btn {
+    padding: 12px 22px;
+    font-size: 15px;
   }
 
   .meta-note {
@@ -213,168 +342,284 @@
     color: var(--mut);
   }
 
-  /* App Preview Window */
-  .preview-shell {
-    margin: 48px auto 0;
+  /* Interactive App Window Preview matching V1.1 UI */
+  .app-shell {
+    margin: 40px auto 0;
+    background: var(--bg);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
+    border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(25, 211, 197, 0.08);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
     text-align: left;
   }
 
-  .win-bar {
+  :root[data-theme="dark"] .app-shell {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .app-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .app-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .app-brand b {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .app-brand span {
+    font-size: 12px;
+    color: var(--mut);
+  }
+
+  .app-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .app-tab {
+    border: 0;
+    background: transparent;
+    color: var(--mut);
+    padding: 5px 13px;
+    min-height: 32px;
+    border-radius: 9px;
+    font: 500 13px 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .app-tab:hover {
+    color: var(--fg);
+  }
+
+  .app-tab.on {
+    background: var(--ctl);
+    color: var(--fg);
+    box-shadow: inset 0 -2px 0 var(--acc);
+  }
+
+  .app-live {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--line);
-    background: #050809;
+    font-size: 13px;
+    color: var(--mut);
   }
 
-  .dot {
-    width: 11px;
-    height: 11px;
+  .app-live::before {
+    content: '';
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
   }
 
-  .dot.r { background: #ff5f56; }
-  .dot.y { background: #ffbd2e; }
-  .dot.g { background: #27c93f; }
+  .app-body {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 
-  .win-title {
-    margin-left: 8px;
-    font: 700 14px 'Barlow Condensed', sans-serif;
+  .readout-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .ro-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ro-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--acc);
+    text-transform: uppercase;
+  }
+
+  .ro-big {
+    font-size: clamp(32px, 4.5vw, 48px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ro-big small {
+    font-size: 0.38em;
+    font-weight: 600;
+    color: var(--mut);
+    margin-left: 4px;
+  }
+
+  .ro-sub {
+    font-size: 13px;
+    color: var(--mut);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ro-metrics {
+    display: flex;
+    background: var(--card2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .ro-metrics div {
+    padding: 8px 14px;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ro-metrics div:last-child {
+    border-right: 0;
+  }
+
+  .ro-metrics span {
+    font-size: 11px;
     color: var(--mut);
     letter-spacing: 0.04em;
   }
 
-  .win-tabs {
-    margin-left: auto;
-    display: flex;
-    gap: 6px;
+  .ro-metrics b {
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
-  .win-tab {
-    background: transparent;
+  .plot-card {
+    position: relative;
+    background: var(--card);
     border: 1px solid var(--line);
-    color: var(--mut);
-    padding: 4px 12px;
-    border-radius: 6px;
-    font: 600 12px 'Barlow', sans-serif;
-    cursor: pointer;
+    border-radius: 14px;
+    overflow: hidden;
+    height: 230px;
   }
 
-  .win-tab.active {
-    background: var(--acc-dim);
-    border-color: var(--acc);
-    color: var(--acc);
-  }
-
-  .mock-screen {
-    padding: 20px;
-    background: #000;
-  }
-
-  .mock-readout {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 16px;
-  }
-
-  .mock-big {
-    font: 800 clamp(36px, 5vw, 56px)/1 'Barlow Condensed', sans-serif;
+  .plot-badge {
+    position: absolute;
+    top: 10px;
+    left: 54px;
+    z-index: 2;
+    background: var(--card2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
     color: var(--fg);
-  }
-
-  .mock-big small {
-    font-size: 0.45em;
-    color: var(--acc);
-    margin-left: 4px;
-  }
-
-  .mock-sub {
-    color: var(--mut);
-    font-size: 14px;
   }
 
   #demoCanvas {
     width: 100%;
-    height: 220px;
+    height: 100%;
     display: block;
   }
 
-  /* Features Grid */
+  /* Sections */
   section {
-    padding: 72px 0;
+    padding: 64px 0;
     border-top: 1px solid var(--line);
   }
 
   .sec-head {
-    margin-bottom: 40px;
+    margin-bottom: 32px;
   }
 
   .sec-head h2 {
-    font: 800 clamp(30px, 4vw, 44px)/1.05 'Barlow Condensed', sans-serif;
-    margin-bottom: 8px;
+    font-size: clamp(26px, 3.6vw, 36px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 6px;
   }
 
   .sec-head p {
     color: var(--mut);
-    font-size: 17px;
-    max-width: 600px;
+    font-size: 16px;
+    max-width: 580px;
   }
 
   .grid-3 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 20px;
+    gap: 14px;
   }
 
   .card {
-    background: var(--surface);
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 24px;
+    border-radius: 14px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
 
   .card-tag {
     color: var(--acc);
-    font: 700 13px 'Barlow Condensed', sans-serif;
-    letter-spacing: 0.1em;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
   .card h3 {
-    font: 700 22px 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .card p {
     color: var(--mut);
-    font-size: 15px;
+    font-size: 14px;
+    line-height: 1.5;
   }
 
   /* Download Cards */
   .dl-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: 20px;
+    gap: 14px;
   }
 
   .dl-card {
-    background: var(--surface);
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 28px;
+    border-radius: 14px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -389,10 +634,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
   }
 
   .dl-top h3 {
-    font: 800 26px 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
 
   .pill {
@@ -406,7 +654,7 @@
   }
 
   .dl-card.recommended .pill {
-    background: var(--acc-dim);
+    background: var(--acc-soft);
     color: var(--acc);
     border-color: var(--acc);
   }
@@ -433,21 +681,47 @@
   }
 
   details.help {
-    margin-top: 24px;
-    background: var(--surface);
+    margin-top: 16px;
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 14px;
     padding: 16px 20px;
   }
 
   details.help summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     cursor: pointer;
     font-weight: 600;
-    color: var(--acc);
+    font-size: 14px;
+    color: var(--fg);
+  }
+
+  details.help summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.help summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--mut);
+    border-bottom: 2px solid var(--mut);
+    transform: rotate(45deg);
+    margin-right: 4px;
+    transition: transform 0.15s;
+  }
+
+  details.help[open] summary::after {
+    transform: rotate(225deg);
   }
 
   details.help .help-body {
-    margin-top: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
     color: var(--mut);
     font-size: 14px;
     display: grid;
@@ -459,11 +733,69 @@
     color: var(--fg);
   }
 
-  footer {
-    border-top: 1px solid var(--line);
-    padding: 32px 0;
+  /* About Modal matching v1.1 */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: grid;
+    place-items: center;
+    z-index: 60;
+    padding: 16px;
+  }
+
+  .modal[hidden] {
+    display: none !important;
+  }
+
+  .mc {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    max-width: 390px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .mc h2 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .mc p {
+    margin-top: 2px;
     color: var(--mut);
     font-size: 14px;
+  }
+
+  .mc dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 18px;
+    margin: 18px 0;
+    font-size: 14px;
+  }
+
+  .mc dt { color: var(--mut); }
+  .mc dd { font-weight: 500; }
+
+  .ver {
+    display: inline-block;
+    padding: 1px 10px;
+    border-radius: 99px;
+    background: var(--ctl);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0;
+    color: var(--mut);
+    font-size: 13px;
   }
 
   .foot-row {
@@ -474,8 +806,8 @@
     gap: 12px;
   }
 
-  @media (max-width: 640px) {
-    .nav-links a.hide-sm { display: none; }
+  @media (max-width: 720px) {
+    .nav-center { display: none; }
   }
 </style>
 </head>
@@ -483,29 +815,53 @@
 
 <header>
   <div class="wrap nav">
-    <a href="#" class="brand">
-      <small>Developed by Kuldeep</small>
-      <b>Audio Measure <span class="by">by Lunar</span></b>
+    <a href="#" class="logo-lockup" aria-label="Audio Measure by Lunar">
+      <span class="logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+          <rect x="2.5" y="2.5" width="31" height="31" rx="7" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+          <path d="M6 19h5l2-6 3 12 3-15 3 13 2-4h6" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 28h22M7 26v2M12.5 26.5v1.5M18 25.5v2.5M23.5 26.5v1.5M29 26v2" stroke="#2dd4bf" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-wordmark">
+        <svg viewBox="0 0 184 26" fill="none" aria-hidden="true">
+          <!-- Minimal geometric AUDIO MEASURE wordmark with cyan calibration crosshairs -->
+          <text x="0" y="16" fill="currentColor" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="15.5" letter-spacing="2.4">AUDIO MEASURE</text>
+          <!-- Precision crosshair accents -->
+          <path d="M7.5 11.5h5M10 9v5M43.5 10.5h5M46 8v5M86.5 10.5h5M89 8v5" stroke="var(--acc)" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Calibrated ruler baseline -->
+          <path d="M0 22.5h180M0 20v2.5M15 21v1.5M30 20.5v2M45 21v1.5M60 20v2.5M75 21v1.5M90 20.5v2M105 21v1.5M120 20v2.5M135 21v1.5M150 20.5v2M165 21v1.5M180 20v2.5" stroke="var(--acc)" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-sub">by Lunar</span>
+      </span>
     </a>
-    <nav class="nav-links">
-      <a href="#features" class="hide-sm">Features</a>
-      <a href="#download" class="hide-sm">Download</a>
-      <a href="#download" class="btn btn-primary" style="padding: 9px 16px; font-size: 14px;">Get the App</a>
+
+    <nav class="nav-center" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
     </nav>
+
+    <div class="nav-right">
+      <button class="ib" id="thm" aria-label="Switch light or dark mode" title="Toggle light / dark theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13.5A8.5 8.5 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5z"/></svg>
+      </button>
+      <button class="ib" id="inf" aria-label="About Audio Measure" title="About" style="font-weight:700;font-family:Georgia,serif">i</button>
+      <a href="#download" class="btn btn-pri">Download</a>
+    </div>
   </div>
 </header>
 
 <main>
   <div class="wrap hero">
-    <div class="badge"><i></i> v1.0.0 &middot; Offline-Ready Desktop Suite</div>
-    <h1>Precision Room Tuning &amp; <span>Feedback Detection</span></h1>
+    <div class="status-pill"><i></i> <strong>v1.1</strong> &middot; Now with Calibrated SPL Metering &amp; Light/Dark UI</div>
+    <h1>Precision Room Tuning &amp; <span>Acoustic Measurement</span></h1>
     <p class="lead">
-      Real-time 1/24-octave RTA, sub-second acoustic feedback tracking, and dual-channel transfer function analysis with phase, coherence, and impulse response.
+      Real-time 1/24-octave RTA, sub-second feedback detection, dual-channel transfer function analysis, and A/C-weighted SPL logging for macOS and Windows.
     </p>
 
-    <div class="cta-group" id="heroCtas">
-      <!-- Replace the href values below with your actual GitHub Release / CDN file URLs -->
-      <a id="primaryDownloadBtn" href="#download" class="btn btn-primary">
+    <div class="cta-group">
+      <a id="primaryDownloadBtn" href="#download" class="btn btn-pri">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
         <span id="primaryDownloadLabel">Download for Desktop</span>
       </a>
@@ -513,28 +869,48 @@
     </div>
     <p class="meta-note" id="osHint">Free &amp; self-contained &middot; Works completely offline at live venues</p>
 
-    <!-- Interactive Preview -->
-    <div class="preview-shell">
-      <div class="win-bar">
-        <span class="dot r"></span>
-        <span class="dot y"></span>
-        <span class="dot g"></span>
-        <span class="win-title">Audio Measure by Lunar</span>
-        <div class="win-tabs">
-          <button class="win-tab active" data-mode="rta">Feedback &amp; RTA</button>
-          <button class="win-tab" data-mode="tf">Transfer Function</button>
-          <button class="win-tab" data-mode="ir">Impulse Response</button>
+    <!-- Interactive App Preview matching Audio Measure V1.1 -->
+    <div class="app-shell">
+      <div class="app-bar">
+        <div class="app-brand" style="display:flex;align-items:center;gap:8px;">
+          <span class="logo-icon" style="width:24px;height:24px;border-radius:6px;" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="18" height="18" fill="none">
+              <path d="M6 19h5l2-6 3 12 3-15 3 13 2-4h6" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 28h22M7 26v2M18 25.5v2.5M29 26v2" stroke="#2dd4bf" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <b>Audio Measure</b>
+          <span>by Lunar</span>
         </div>
+
+        <div class="app-tabs" role="tablist">
+          <button class="app-tab on" data-mode="fb">Feedback</button>
+          <button class="app-tab" data-mode="tf">Transfer function</button>
+          <button class="app-tab" data-mode="sp">SPL</button>
+        </div>
+
+        <div class="app-live">Live &middot; 48 kHz</div>
       </div>
-      <div class="mock-screen">
-        <div class="mock-readout">
-          <div>
-            <div class="mock-big" id="mockBig">2.50<small>kHz</small></div>
-            <div class="mock-sub" id="mockSub">D#7 +12&cent; &middot; nearest 1/3 octave 2.5k &middot; notch with Q 8–10</div>
+
+      <div class="app-body">
+        <div class="readout-card">
+          <div class="ro-left">
+            <div class="ro-lbl" id="roLbl">FEEDBACK</div>
+            <div class="ro-big" id="roBig">2.50<small>kHz</small></div>
+            <div class="ro-sub" id="roSub">D#7 +12&cent; &middot; nearest 1/3 octave 2.5k &middot; &minus;14 dB &middot; notch with Q 8–10</div>
           </div>
-          <div class="pill" id="mockBadge">48 kHz &middot; 16,384-pt FFT</div>
+
+          <div class="ro-metrics" id="roMetrics">
+            <div><span>Note</span><b>D#7 +12&cent;</b></div>
+            <div><span>ISO Band</span><b>2.5 kHz</b></div>
+            <div><span>Filter</span><b>Q 8–10</b></div>
+          </div>
         </div>
-        <canvas id="demoCanvas"></canvas>
+
+        <div class="plot-card">
+          <div class="plot-badge" id="plotBadge">RTA 1/3 OCT</div>
+          <canvas id="demoCanvas"></canvas>
+        </div>
       </div>
     </div>
   </div>
@@ -543,24 +919,24 @@
     <div class="wrap">
       <div class="sec-head">
         <h2>Built for Live Sound &amp; System Alignment</h2>
-        <p>Zero subscriptions, zero cloud dependencies, and instant startup when you are standing at FOH or monitor world.</p>
+        <p>Zero subscriptions, zero cloud dependencies, and instant startup at FOH, monitor world, or outdoors in daylight.</p>
       </div>
 
       <div class="grid-3">
         <div class="card">
-          <span class="card-tag">01 &middot; Ring-Out Engine</span>
+          <span class="card-tag">01 &middot; Feedback</span>
           <h3>Acoustic Feedback Detector</h3>
           <p>Tracks narrow-band ringing frequencies in real time, displays exact pitch, cents offset, nearest 1/3-octave ISO band, and logs repeat offenders.</p>
         </div>
         <div class="card">
-          <span class="card-tag">02 &middot; Dual-Channel FFT</span>
-          <h3>Transfer Function &amp; Phase</h3>
-          <p>16,384-point complex FFT with coherence blanking, fractional octave smoothing (1/3 to 1/24 oct), trace storage, and multi-trace phase comparison.</p>
+          <span class="card-tag">02 &middot; Transfer Function</span>
+          <h3>Magnitude, Phase &amp; Impulse</h3>
+          <p>16,384-point complex FFT with coherence blanking, fractional octave smoothing (1/3 to 1/24 oct), trace storage, centered IR view, and multi-trace phase comparison.</p>
         </div>
         <div class="card">
-          <span class="card-tag">03 &middot; Time Alignment</span>
-          <h3>Impulse &amp; Delay Finder</h3>
-          <p>Automatic peak impulse detection with sub-millisecond interpolation, distance readout in meters, and one-click reference delay insertion.</p>
+          <span class="card-tag">03 &middot; New in v1.1</span>
+          <h3>Calibrated SPL Meter</h3>
+          <p>Real-time dB(A) and dB(C) metering with Fast/Slow time weighting, LAeq/LCeq integration, LAFmax, LCpeak, 3-second calibrator routine, and CSV export.</p>
         </div>
         <div class="card">
           <span class="card-tag">04 &middot; Signal Generator</span>
@@ -568,14 +944,14 @@
           <p>Built-in calibrated noise and sine oscillator with internal loopback reference or dual-channel hardware interface routing.</p>
         </div>
         <div class="card">
-          <span class="card-tag">05 &middot; Visual Diagnostics</span>
-          <h3>Live Spectrogram &amp; RTA</h3>
-          <p>Switch between smooth curves, 1/3 to 1/24-octave bars, and a scrolling thermal spectrogram with interactive frequency/dB crosshairs.</p>
+          <span class="card-tag">05 &middot; Adaptive UI</span>
+          <h3>Daylight &amp; FOH Dark Themes</h3>
+          <p>Switch seamlessly between high-visibility daylight mode for outdoor festivals and low-glare dark mode for dimly lit venues.</p>
         </div>
         <div class="card">
-          <span class="card-tag">06 &middot; Native Performance</span>
-          <h3>macOS &amp; Windows Apps</h3>
-          <p>Dedicated desktop builds with direct audio interface selection, output device routing, and 100% offline operation.</p>
+          <span class="card-tag">06 &middot; Routing</span>
+          <h3>Multi-Channel Interface I/O</h3>
+          <p>Select dedicated input channels, route generator output to specific hardware sinks, and keep mic permissions active between measurements.</p>
         </div>
       </div>
     </div>
@@ -584,8 +960,8 @@
   <section id="download">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Download Audio Measure</h2>
-        <p>Choose your operating system below. Both versions run offline with full multi-channel audio interface support.</p>
+        <h2>Download Audio Measure v1.1</h2>
+        <p>Choose your operating system below. Both versions run completely offline with full multi-channel audio interface support.</p>
       </div>
 
       <div class="dl-grid">
@@ -602,7 +978,7 @@
           </ul>
           <div class="dl-actions">
             <!-- UPDATE THIS HREF WITH YOUR ACTUAL .DMG DOWNLOAD LINK -->
-            <a href="https://github.com/kuldip-10/audio-measure-by-lunar/releases/download/V1.0.0.-beta/Audio.Measure.by.Lunar-1.0.0-universal.dmg" class="btn btn-primary" download>
+            <a href="https://github.com/kuldip-10/audio-measure-by-lunar/releases/download/V1.1.0-beta/Audio.Measure.by.Lunar-1.1.0-universal.dmg" class="btn btn-pri" download>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
               Download .dmg (macOS)
             </a>
@@ -622,11 +998,11 @@
           </ul>
           <div class="dl-actions">
             <!-- UPDATE THESE HREFS WITH YOUR ACTUAL .EXE DOWNLOAD LINKS -->
-            <a href="https://github.com/kuldip-10/audio-measure-by-lunar/releases/download/V1.0.0.-beta/Audio.Measure.by.Lunar.Setup.1.0.0.exe" class="btn btn-primary" download>
+            <a href="https://github.com/kuldip-10/audio-measure-by-lunar/releases/download/V1.1.0-beta/Audio.Measure.by.Lunar.Setup.1.0.0.exe" class="btn btn-pri" download>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
               Download Installer .exe (Windows)
             </a>
-            <a href="https://github.com/kuldip-10/audio-measure-by-lunar/releases/download/V1.0.0.-beta/Audio.Measure.by.Lunar.1.0.0.exe" class="btn" download>
+            <a href="https://github.com/kuldip-10/audio-measure-by-lunar/releases/download/V1.1.0-beta/Audio.Measure.by.Lunar.1.0.0.exe" class="btn" download>
               Download Portable .exe (No Install)
             </a>
           </div>
@@ -650,13 +1026,68 @@
 
 <footer>
   <div class="wrap foot-row">
-    <div><strong>Audio Measure by Lunar</strong> &mdash; Developed by Kuldeep</div>
-    <div>v1.0.0 &middot; Built for Live Sound Engineers</div>
+    <div><strong>Audio Measure</strong> by Lunar &mdash; Developed by Kuldeep</div>
+    <div>v1.1 &middot; Built for Live Sound Engineers</div>
   </div>
 </footer>
 
+<!-- About Modal matching v1.1 -->
+<div id="about" class="modal" hidden>
+  <div class="mc" role="dialog" aria-modal="true" aria-labelledby="abt">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;">
+      <span class="logo-icon" style="width:42px;height:42px;border-radius:11px;" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="30" height="30" fill="none">
+          <rect x="2.5" y="2.5" width="31" height="31" rx="7" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+          <path d="M6 19h5l2-6 3 12 3-15 3 13 2-4h6" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 28h22M7 26v2M12.5 26.5v1.5M18 25.5v2.5M23.5 26.5v1.5M29 26v2" stroke="#2dd4bf" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div>
+        <h2 id="abt">Audio Measure</h2>
+        <p>by Lunar</p>
+      </div>
+    </div>
+    <dl>
+      <dt>Version</dt><dd><span class="ver">v1.1</span></dd>
+      <dt>Developer</dt><dd>Kuldeep</dd>
+      <dt>Company</dt><dd>Lunar</dd>
+      <dt>Includes</dt><dd>Feedback finder, transfer function, SPL meter</dd>
+      <dt>Privacy</dt><dd>Audio is processed locally and is never uploaded</dd>
+    </dl>
+    <button id="abx" class="btn btn-pri" style="width:100%">Close</button>
+  </div>
+</div>
+
 <script>
-  // 1. Auto-detect visitor's OS and highlight the matching download
+  // 1. Theme switcher (Light / Dark) synced with canvas colors
+  const palette = {};
+  function refreshColors() {
+    const s = getComputedStyle(document.documentElement);
+    ['fg', 'mut', 'acc', 'red', 'card', 'grid'].forEach(k => {
+      palette[k] = s.getPropertyValue('--' + k).trim();
+    });
+  }
+  refreshColors();
+
+  document.getElementById('thm').onclick = () => {
+    const r = document.documentElement;
+    const isDark = r.dataset.theme
+      ? r.dataset.theme === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = isDark ? 'light' : 'dark';
+    r.dataset.theme = next;
+    try { localStorage.setItem('ffl_site_theme', next); } catch (e) {}
+    refreshColors();
+  };
+
+  // About modal controls
+  const aboutModal = document.getElementById('about');
+  document.getElementById('inf').onclick = () => { aboutModal.hidden = false; document.getElementById('abx').focus(); };
+  document.getElementById('abx').onclick = () => { aboutModal.hidden = true; document.getElementById('inf').focus(); };
+  aboutModal.onclick = e => { if (e.target === aboutModal) aboutModal.hidden = true; };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') aboutModal.hidden = true; });
+
+  // 2. Auto-detect OS and highlight matching card while keeping hero button scrolling to #download
   (function detectOS() {
     const ua = navigator.userAgent || '';
     const isMac = /Mac|iPhone|iPad/.test(ua);
@@ -681,135 +1112,194 @@
     }
   })();
 
-  // 2. Interactive animated canvas preview matching the app's visual style
+  // 3. Interactive V1.1 App Preview Canvas (Feedback, Transfer Function, SPL)
   const canvas = document.getElementById('demoCanvas');
   const ctx = canvas.getContext('2d');
-  let mode = 'rta';
+  let mode = 'fb';
   let t = 0;
 
-  const readouts = {
-    rta: {
+  const views = {
+    fb: {
+      lbl: 'FEEDBACK',
       big: '2.50<small>kHz</small>',
-      sub: 'D#7 +12¢ · nearest 1/3 octave 2.5k · notch with Q 8–10',
-      badge: 'Feedback Alert · -14 dBFS'
+      sub: 'D#7 +12¢ · nearest 1/3 octave 2.5k · −14 dB · notch with Q 8–10',
+      badge: 'RTA 1/3 OCT',
+      metrics: '<div><span>Note</span><b>D#7 +12¢</b></div><div><span>ISO Band</span><b>2.5 kHz</b></div><div><span>Filter</span><b>Q 8–10</b></div>'
     },
     tf: {
+      lbl: 'TRANSFER FUNCTION',
       big: '+0.4<small>dB</small>',
-      sub: 'Coherence 0.98 · Phase +4° at 1.00 kHz · 1/12 oct smoothing',
-      badge: 'Transfer Function · 16,384-pt FFT'
+      sub: 'Delay 14.28 ms · 4.90 m · Coherence 0.98 at 1.00 kHz · 1/24 oct',
+      badge: 'MAGNITUDE',
+      metrics: '<div><span>Delay</span><b>14.28 ms</b></div><div><span>Distance</span><b>4.90 m</b></div><div><span>Coherence</span><b>0.98</b></div>'
     },
-    ir: {
-      big: '14.28<small>ms</small>',
-      sub: '4.90 m propagation delay · Direct arrival locked',
-      badge: 'Impulse Window · 60 ms'
+    sp: {
+      lbl: 'SOUND PRESSURE LEVEL',
+      big: '94.6<small>dB(A)</small>',
+      sub: '98.2 dB(C) · Fast (125 ms) · Calibrated (Offset 120.0 dB)',
+      badge: 'SPL HISTORY',
+      metrics: '<div><span>LAeq</span><b>93.8 dB</b></div><div><span>LCeq</span><b>97.4 dB</b></div><div><span>LCpeak</span><b>108.1 dB</b></div>'
     }
   };
 
-  document.querySelectorAll('.win-tab').forEach(btn => {
+  document.querySelectorAll('.app-tab').forEach(btn => {
     btn.onclick = () => {
-      document.querySelectorAll('.win-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('.app-tab').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
       mode = btn.dataset.mode;
-      document.getElementById('mockBig').innerHTML = readouts[mode].big;
-      document.getElementById('mockSub').textContent = readouts[mode].sub;
-      document.getElementById('mockBadge').textContent = readouts[mode].badge;
+      const v = views[mode];
+      document.getElementById('roLbl').textContent = v.lbl;
+      document.getElementById('roBig').innerHTML = v.big;
+      document.getElementById('roSub').textContent = v.sub;
+      document.getElementById('plotBadge').textContent = v.badge;
+      document.getElementById('roMetrics').innerHTML = v.metrics;
     };
   });
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
   }
   window.addEventListener('resize', resize);
   resize();
 
   function draw() {
-    t += 0.04;
+    t += 0.035;
     const w = canvas.width;
     const h = canvas.height;
     const dpr = window.devicePixelRatio || 1;
+    const L = 46 * dpr;
+    const R = 10 * dpr;
+    const T = 10 * dpr;
+    const B = 22 * dpr;
+    const pw = w - L - R;
+    const ph = h - T - B;
 
     ctx.clearRect(0, 0, w, h);
-
-    // Grid lines
-    ctx.strokeStyle = '#1b2527';
+    ctx.font = (11 * dpr) + 'px Inter, system-ui, sans-serif';
     ctx.lineWidth = dpr;
-    for (let i = 1; i < 6; i++) {
-      const y = (h / 6) * i;
+    ctx.strokeStyle = palette.grid;
+    ctx.fillStyle = palette.mut;
+
+    // Horizontal grid
+    for (let i = 0; i <= 5; i++) {
+      const y = T + (ph / 5) * i;
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-    for (let i = 1; i < 10; i++) {
-      const x = (w / 10) * i;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
+      ctx.moveTo(L, y);
+      ctx.lineTo(L + pw, y);
       ctx.stroke();
     }
 
-    if (mode === 'rta') {
-      const bars = 31;
-      const gap = 3 * dpr;
-      const bw = (w - gap * (bars - 1)) / bars;
-      for (let i = 0; i < bars; i++) {
-        const isFeedback = i === 21; // ~2.5 kHz band
-        const base = 0.25 + 0.2 * Math.sin(i * 0.35 + t) + 0.12 * Math.cos(i * 0.8 - t * 1.4);
-        const val = isFeedback ? 0.86 + 0.04 * Math.sin(t * 4) : Math.max(0.08, base);
-        const bh = val * (h - 16 * dpr);
-        ctx.fillStyle = isFeedback ? '#ff3b30' : 'rgba(25, 211, 197, 0.85)';
-        ctx.fillRect(i * (bw + gap), h - bh, bw, bh);
-      }
-    } else if (mode === 'tf') {
-      // Magnitude trace
-      ctx.strokeStyle = '#19d3c5';
-      ctx.lineWidth = 2.5 * dpr;
+    // Vertical grid
+    const labels = mode === 'sp'
+      ? ['older', '', '', '', '', 'now']
+      : ['31.5', '125', '500', '1k', '4k', '16k'];
+
+    for (let i = 0; i <= 5; i++) {
+      const x = L + (pw / 5) * i;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 3 * dpr) {
-        const nx = x / w;
-        const y = h * 0.5 + Math.sin(nx * 14 + t * 0.5) * (h * 0.14) * Math.sin(nx * Math.PI) + Math.cos(nx * 32) * 4 * dpr;
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      ctx.moveTo(x, T);
+      ctx.lineTo(x, T + ph);
+      ctx.stroke();
+      if (labels[i]) {
+        ctx.textAlign = i === 0 ? 'left' : i === 5 ? 'right' : 'center';
+        ctx.fillText(labels[i], x, h - 6 * dpr);
+      }
+    }
+
+    // Y-axis labels
+    ctx.textAlign = 'right';
+    const yLabels = mode === 'sp'
+      ? ['120', '100', '80', '60', '40']
+      : mode === 'tf'
+      ? ['+24', '+12', '0', '-12', '-24']
+      : ['-20', '-40', '-60', '-80', '-100'];
+    yLabels.forEach((txt, idx) => {
+      const y = T + (ph / 4) * idx;
+      ctx.fillText(txt, L - 6 * dpr, y + 4 * dpr);
+    });
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(L, T, pw, ph);
+    ctx.clip();
+
+    if (mode === 'fb') {
+      const bars = 31;
+      const gap = 2 * dpr;
+      const bw = (pw - gap * (bars - 1)) / bars;
+      for (let i = 0; i < bars; i++) {
+        const isRing = i === 21;
+        const base = 0.24 + 0.18 * Math.sin(i * 0.35 + t) + 0.1 * Math.cos(i * 0.8 - t * 1.3);
+        const val = isRing ? 0.85 + 0.04 * Math.sin(t * 4) : Math.max(0.08, base);
+        const bh = val * ph;
+        ctx.fillStyle = isRing ? palette.red : palette.acc;
+        ctx.globalAlpha = isRing ? 1 : 0.88;
+        ctx.fillRect(L + i * (bw + gap), T + ph - bh, bw, bh);
+      }
+      ctx.globalAlpha = 1;
+    } else if (mode === 'tf') {
+      // Saved trace (orange)
+      ctx.strokeStyle = '#ff9f1c';
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.beginPath();
+      for (let x = 0; x <= pw; x += 3 * dpr) {
+        const nx = x / pw;
+        const y = T + ph * 0.52 + Math.sin(nx * 11) * (ph * 0.12) * Math.sin(nx * Math.PI);
+        x === 0 ? ctx.moveTo(L + x, y) : ctx.lineTo(L + x, y);
+      }
+      ctx.stroke();
+
+      // Current magnitude trace (accent)
+      ctx.strokeStyle = palette.acc;
+      ctx.lineWidth = 2.4 * dpr;
+      ctx.beginPath();
+      for (let x = 0; x <= pw; x += 3 * dpr) {
+        const nx = x / pw;
+        const y = T + ph * 0.5 + Math.sin(nx * 14 + t * 0.5) * (ph * 0.14) * Math.sin(nx * Math.PI) + Math.cos(nx * 30) * 3 * dpr;
+        x === 0 ? ctx.moveTo(L + x, y) : ctx.lineTo(L + x, y);
       }
       ctx.stroke();
 
       // Coherence trace
-      ctx.strokeStyle = '#7e908e';
-      ctx.lineWidth = 1.2 * dpr;
+      ctx.strokeStyle = palette.mut;
+      ctx.lineWidth = 1.1 * dpr;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 4 * dpr) {
-        const nx = x / w;
-        const y = h * 0.84 - Math.sin(nx * Math.PI) * (h * 0.06);
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      for (let x = 0; x <= pw; x += 4 * dpr) {
+        const nx = x / pw;
+        const y = T + ph * 0.88 - Math.sin(nx * Math.PI) * (ph * 0.08);
+        x === 0 ? ctx.moveTo(L + x, y) : ctx.lineTo(L + x, y);
       }
       ctx.stroke();
     } else {
-      // Impulse response spike
-      const peakX = w * 0.32;
-      ctx.strokeStyle = '#ff3b30';
-      ctx.lineWidth = dpr;
+      // SPL dB(C) trace
+      ctx.strokeStyle = palette.fg;
+      ctx.lineWidth = 1.8 * dpr;
       ctx.beginPath();
-      ctx.moveTo(peakX, 0);
-      ctx.lineTo(peakX, h);
+      for (let x = 0; x <= pw; x += 3 * dpr) {
+        const nx = x / pw;
+        const lvl = 0.56 + 0.12 * Math.sin(nx * 9 + t * 0.8) + 0.06 * Math.cos(nx * 21 - t * 1.4);
+        const y = T + ph * (1 - lvl);
+        x === 0 ? ctx.moveTo(L + x, y) : ctx.lineTo(L + x, y);
+      }
       ctx.stroke();
 
-      ctx.strokeStyle = '#19d3c5';
-      ctx.lineWidth = 2 * dpr;
+      // SPL dB(A) trace
+      ctx.strokeStyle = palette.acc;
+      ctx.lineWidth = 2.4 * dpr;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 2 * dpr) {
-        const dist = (x - peakX) / w;
-        let amp = 0;
-        if (dist >= -0.02) {
-          amp = Math.exp(-Math.abs(dist) * 24) * Math.cos(dist * 190 - t * 0.2) * (h * 0.42);
-        }
-        const y = h * 0.5 - amp;
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      for (let x = 0; x <= pw; x += 3 * dpr) {
+        const nx = x / pw;
+        const lvl = 0.46 + 0.11 * Math.sin(nx * 9 + t * 0.8) + 0.05 * Math.cos(nx * 21 - t * 1.4);
+        const y = T + ph * (1 - lvl);
+        x === 0 ? ctx.moveTo(L + x, y) : ctx.lineTo(L + x, y);
       }
       ctx.stroke();
     }
 
+    ctx.restore();
     requestAnimationFrame(draw);
   }
   draw();
